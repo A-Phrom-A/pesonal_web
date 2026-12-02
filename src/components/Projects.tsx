@@ -10,19 +10,28 @@ import { Code, Award, Briefcase, X, ChevronDown, ChevronUp } from 'lucide-react'
 
 const projects = [
     {
-        title: 'GISxKMUTNB: Multi-Modal Satellite Palm Detection (Senior Project, In Progress)',
-        description: 'Self-supervised (MAE) + fine-tuning pipeline on a Vision Transformer (ViT) architecture to detect oil palm plantations from multi-sensor satellite data.',
-        mechanism: 'Fuses Sentinel-1 SAR, Sentinel-2 Optical, and GEO-Satellite RGB data into a 12-band input tensor, outputting pixel-wise probability maps. Built as two reusable Python libraries with a proof-of-concept training pipeline.',
-        tags: ['GIS', 'Remote Sensing', 'ViT / MAE', 'Deep Learning', 'Satellite Data'],
-        href: '#',
+        title: 'GISxKMUTNB: Multi-Modal Satellite Palm Detection',
+        description: 'Multi-sensor satellite oil palm plantation detection and spectral recovery support system using CrossBandViT, ViTPalm, and Explainable AI (Integrated Gradients).',
+        mechanism: 'Fuses Sentinel-1 SAR (VV, VH) and 7-band Sentinel-2 Optical data into a 9-channel tensor via Band-wise Tokenization and Cross-Attention. Evaluated across 127 band-dropout patterns (recovering downstream F1 to 0.4537 vs. 0.2779 unrepaired) and delivered as a 3-tier Python library suite (lib1_fusion, lib2_vitpalm, lib3_geoai), CLI, and 3D Web PoC (FastAPI, MapLibre GL, Deck.GL).',
+        tags: ['GIS', 'Remote Sensing', 'CrossBandViT', 'Explainable AI', 'Deep Learning'],
+        href: 'https://huggingface.co/spaces/A-Phorm-A/oilpalm-dss-kmutnb',
+        githubHref: 'https://github.com/A-Phrom-A/gis-kmutnb-thesis-docs',
+        pdfHref: '/pdf/Oil Palm Plantation Detection Support System with Multi final.pdf'
+    },
+    {
+        title: 'GISxKMUTNB Core Libraries (3-Tier GeoAI Suite)',
+        description: 'Open-source 3-tier modular Python library suite and unified CLI powering the GISxKMUTNB: Multi-Modal Satellite Palm Detection pipeline.',
+        mechanism: 'Decoupled into lib1_fusion (Sentinel-1/2 preprocessing, Lee speckle filter & 5×5 km spatial block tiling), lib2_vitpalm (CrossBandViT, 127 combinatorial masking & Integrated Gradients xAI), and lib3_geoai (GeoAI pipeline, health indices, COG/GeoJSON export), plus the gis-kmutnb CLI.',
+        tags: ['Python', 'GeoAI', 'PyTorch', 'Open Source', 'CLI'],
+        href: 'https://github.com/A-Phrom-A/gis-kmutnb-core',
         pdfHref: undefined
     },
     {
-        title: 'AI-Assisted Palm Decision Support System (DSS) (In Progress)',
-        description: 'AI pipeline contributing to a palm decision support system for agricultural analysis and decision-making.',
-        mechanism: 'Applied SAM (Segment Anything Model) to segment plantation areas, and used GeoAIpy to classify palm coverage and generate probability maps to support decision-making.',
-        tags: ['GIS', 'SAM', 'GeoAI', 'Remote Sensing'],
-        href: '#',
+        title: 'AI-Assisted Palm Decision Support System (DSS)',
+        description: 'Internal enterprise platform for GIS Lab True Miracle Co., Ltd., where my contribution focused specifically on backend AI modules rather than the entire system.',
+        mechanism: 'Developed backend inference components for parcel/area detection using SAM1 (Segment Anything Model) and oil palm plantation area prediction. Note: The linked web portal is for internal organizational use.',
+        tags: ['GIS', 'SAM1', 'GeoAI', 'Remote Sensing'],
+        href: 'https://palmdss.gistrue.com/login',
         pdfHref: undefined
     },
     {
@@ -39,6 +48,14 @@ const projects = [
         mechanism: 'Integrated DHT22 sensors with an MCU for real-time data transmission and optimal dehydration calculation.',
         tags: ['IoT', '3D Printing', 'Hardware'],
         href: '/pdf/PolyDry Predictor (1).pdf',
+        pdfHref: undefined
+    },
+    {
+        title: 'KabShop: AI-Powered E-Commerce Platform',
+        description: 'Full-stack e-commerce web application featuring an AI product recommender chatbot, PromptPay QR checkout, and an analytics admin dashboard.',
+        mechanism: 'Built with Next.js, TypeScript, and Supabase (Auth, PostgreSQL, Storage), integrating Google Gemini via Vercel AI SDK, Zustand state management, Recharts analytics, and interactive WebGL fluid visuals.',
+        tags: ['Next.js', 'Supabase', 'AI SDK', 'TypeScript', 'E-Commerce'],
+        href: 'https://github.com/A-Phrom-A/Kab_Shop',
         pdfHref: undefined
     },
     {
@@ -134,6 +151,12 @@ const experiences = [
 
 type TabType = 'projects' | 'certificates' | 'experience';
 
+function getPrimaryButtonLabel(href: string): string {
+    if (href.toLowerCase().endsWith('.pdf')) return 'View PDF';
+    if (href.includes('github.com')) return 'View GitHub Code';
+    return 'View Demo';
+}
+
 export function Projects() {
     const [activeTab, setActiveTab] = useState<TabType>('projects');
     const [selectedCert, setSelectedCert] = useState<{ title: string, src: string } | null>(null);
@@ -189,8 +212,8 @@ export function Projects() {
                                 transition={{ duration: 0.3 }}
                                 className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
                             >
-                                {projects.map((project, index) => (
-                                    <FadeIn key={project.title} delay={index * 0.1}>
+                                {projects.map((project) => (
+                                    <div key={project.title} className="h-full">
                                         <TiltCard className="flex flex-col h-full rounded-2xl bg-zinc-900/40 border border-zinc-800/50 backdrop-blur-sm p-6 sm:p-8 hover:bg-zinc-900/60 hover:border-zinc-700/80 transition-all duration-300 group">
                                             <div className="flex-1 flex flex-col">
                                                 <h3 className="text-xl font-semibold text-zinc-100 group-hover:text-white transition-colors">
@@ -221,33 +244,49 @@ export function Projects() {
                                                     ))}
                                                 </div>
 
-                                                <div className="flex flex-col sm:flex-row gap-3">
-                                                    <a
-                                                        href={project.href}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="flex-1"
-                                                    >
-                                                        <MagneticButton className="w-full h-11 inline-flex items-center justify-center rounded-xl bg-zinc-100 text-zinc-950 font-medium text-sm transition-transform active:scale-95 hover:bg-white">
-                                                            {project.pdfHref ? 'View Code' : 'View Project'}
-                                                        </MagneticButton>
-                                                    </a>
-                                                    {project.pdfHref && (
-                                                        <a
-                                                            href={project.pdfHref}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="flex-1"
-                                                        >
-                                                            <MagneticButton className="w-full h-11 inline-flex items-center justify-center rounded-xl bg-zinc-800/50 text-zinc-100 border border-zinc-700/50 font-medium text-sm transition-transform active:scale-95 hover:bg-zinc-800 hover:border-zinc-600">
-                                                                View PDF
-                                                            </MagneticButton>
-                                                        </a>
-                                                    )}
-                                                </div>
+                                                {((project.href && project.href !== '#') || project.githubHref || project.pdfHref) && (
+                                                    <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+                                                        {project.href && project.href !== '#' && (
+                                                            <a
+                                                                href={project.href}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="flex-1 min-w-[120px]"
+                                                            >
+                                                                <MagneticButton className="w-full h-11 inline-flex items-center justify-center rounded-xl bg-zinc-100 text-zinc-950 font-medium text-sm transition-transform active:scale-95 hover:bg-white">
+                                                                    {getPrimaryButtonLabel(project.href)}
+                                                                </MagneticButton>
+                                                            </a>
+                                                        )}
+                                                        {project.githubHref && (
+                                                            <a
+                                                                href={project.githubHref}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="flex-1 min-w-[120px]"
+                                                            >
+                                                                <MagneticButton className="w-full h-11 inline-flex items-center justify-center rounded-xl bg-zinc-800/50 text-zinc-100 border border-zinc-700/50 font-medium text-sm transition-transform active:scale-95 hover:bg-zinc-800 hover:border-zinc-600">
+                                                                    View GitHub Code
+                                                                </MagneticButton>
+                                                            </a>
+                                                        )}
+                                                        {project.pdfHref && (
+                                                            <a
+                                                                href={project.pdfHref}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="flex-1 min-w-[120px]"
+                                                            >
+                                                                <MagneticButton className="w-full h-11 inline-flex items-center justify-center rounded-xl bg-zinc-800/50 text-zinc-100 border border-zinc-700/50 font-medium text-sm transition-transform active:scale-95 hover:bg-zinc-800 hover:border-zinc-600">
+                                                                    View PDF
+                                                                </MagneticButton>
+                                                            </a>
+                                                        )}
+                                                    </div>
+                                                )}
                                             </div>
                                         </TiltCard>
-                                    </FadeIn>
+                                    </div>
                                 ))}
                             </motion.div>
                         )}

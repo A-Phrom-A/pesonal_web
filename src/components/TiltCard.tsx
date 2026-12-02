@@ -17,8 +17,8 @@ export function TiltCard({ children, className }: TiltCardProps) {
     const mouseX = useSpring(x, { stiffness: 150, damping: 15 });
     const mouseY = useSpring(y, { stiffness: 150, damping: 15 });
 
-    const rotateX = useTransform(mouseY, [-0.5, 0.5], ["25deg", "-25deg"]);
-    const rotateY = useTransform(mouseX, [-0.5, 0.5], ["-25deg", "25deg"]);
+    const rotateX = useTransform(mouseY, [-0.5, 0.5], ["8deg", "-8deg"]);
+    const rotateY = useTransform(mouseX, [-0.5, 0.5], ["-8deg", "8deg"]);
 
     const sheenGradient = useTransform(
         [mouseX, mouseY],
